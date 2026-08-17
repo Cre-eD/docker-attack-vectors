@@ -1,0 +1,19 @@
+# Node / Slidev
+node_modules/
+dist/
+.slidev/
+*.log
+
+# Slidev exports (regenerate from slides.md)
+*-export.pdf
+slides-export.*
+
+# Trivy / Grype caches produced by demos
+.cache/
+**/.trivycache/
+
+# OS noise
+.DS_Store
+
+# Квизы не публикуем (живут на quiz-платформе)
+quizzes/

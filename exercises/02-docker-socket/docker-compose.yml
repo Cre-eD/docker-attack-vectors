@@ -1,0 +1,28 @@
+# Docker Socket Proxy — безопасный посредник к Docker API.
+# Пропускает только read-only GET-эндпоинты, блокирует создание/exec/сборку.
+# (Ключ 1 = разрешено, 0 = запрещено. По умолчанию всё запрещено.)
+#
+# Compose v2 не требует поля `version:` — оно устарело и игнорируется.
+
+services:
+  socket-proxy:
+    image: tecnativa/docker-socket-proxy
+    container_name: docker-socket-proxy
+    restart: unless-stopped
+    environment:
+      # --- разрешаем только безопасное чтение ---
+      CONTAINERS: 1     # GET /containers
+      IMAGES: 1         # GET /images
+      INFO: 1           # GET /info
+      VERSION: 1        # GET /version
+      NETWORKS: 1       # GET /networks
+      # --- блокируем всё опасное (это и так дефолт, пишем явно) ---
+      POST: 0           # запрет создавать/запускать контейнеры
+      BUILD: 0          # запрет сборки образов
+      EXEC: 0           # запрет exec внутрь контейнеров
+      VOLUMES: 0        # запрет управления томами
+    volumes:
+      # сокет прокидываем ТОЛЬКО прокси и ТОЛЬКО read-only
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - "2375:2375"

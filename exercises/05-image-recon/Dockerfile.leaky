@@ -1,0 +1,19 @@
+# Образ с намеренной утечкой секрета в промежуточном слое.
+# ⚠️ ТОЛЬКО ДЛЯ УЧЕБНЫХ ЦЕЛЕЙ — демонстрирует, что слои Docker неизменяемы.
+
+FROM alpine:3.19
+
+# Слой 1: кладём «секрет»
+RUN echo "DB_PASSWORD=SuperSecret123!"  > /credentials.txt && \
+    echo "API_KEY=sk-live-abc123xyz789" >> /credentials.txt
+
+# Слой 2: используем секрет
+RUN cat /credentials.txt && echo "credentials loaded"
+
+# Слой 3: «удаляем» секрет — но он НАВСЕГДА остаётся в слое 1
+RUN rm /credentials.txt
+
+# Слой 4: собственно приложение
+RUN printf '#!/bin/sh\necho "hello from leaky app"\n' > /app.sh && chmod +x /app.sh
+
+CMD ["/app.sh"]

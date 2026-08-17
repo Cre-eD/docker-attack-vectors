@@ -1,0 +1,15 @@
+# Тот же сценарий, но секрет НЕ утекает в финальный образ.
+# Секрет живёт только на build-стадии; в финальный слой попадает лишь артефакт.
+
+# --- build-стадия: здесь можно временно работать с секретом ---
+FROM alpine:3.19 AS build
+# Правильно: секрет монтируется, а не COPY/ENV/RUN echo — его нет ни в одном слое.
+#   docker build --secret id=creds,src=creds.txt -f Dockerfile.multistage .
+RUN --mount=type=secret,id=creds \
+    sh -c 'test -f /run/secrets/creds && echo "build uses secret, layer stays clean"' \
+    && printf '#!/bin/sh\necho "hello from clean app"\n' > /app.sh && chmod +x /app.sh
+
+# --- финальная стадия: копируем ТОЛЬКО артефакт, без истории build-стадии ---
+FROM alpine:3.19
+COPY --from=build /app.sh /app.sh
+CMD ["/app.sh"]
